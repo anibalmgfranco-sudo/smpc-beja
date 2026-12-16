@@ -1,30 +1,27 @@
-# SMPC Beja — teste de ligação Ibermeteo
+# Diagnóstico FTP/FTPS Ibermeteo
 
-Este repositório começa por testar a ligação FTPS à Ibermeteo através do GitHub Actions.
-As credenciais são guardadas nos GitHub Actions Secrets e não devem ser colocadas no código.
+Este workflow testa:
+- FTPS explícito na porta 21;
+- FTPS implícito na porta 990;
+- FTP sem TLS na porta 21 (apenas identifica o serviço; não envia credenciais).
 
-## Configurar os Secrets
+Por segurança, `FTP_ALLOW_PLAIN_LOGIN` está definido como `false`. O script não envia utilizador/password por FTP sem encriptação.
 
-No GitHub, abrir:
+## GitHub Actions Secrets
 
-**Settings → Secrets and variables → Actions → New repository secret**
+Em Settings → Secrets and variables → Actions, criar:
 
-Criar os seguintes secrets:
+- `FTP_HOST`: `ftp.ibermeteo.com`
+- `FTP_USER`: utilizador fornecido pela Ibermeteo
+- `FTP_PASSWORD`: password fornecida pela Ibermeteo
+- `FTP_REMOTE_DIR`: `/`
 
-| Nome | Valor |
-|---|---|
-| `FTP_HOST` | `ftp.ibermeteo.com` |
-| `FTP_PORT` | `21` |
-| `FTP_USER` | Utilizador FTP fornecido pela Ibermeteo |
-| `FTP_PASSWORD` | Password FTP |
-| `FTP_REMOTE_DIR` | `/` (pode ser ajustado depois) |
+`FTP_PORT` não é necessário neste diagnóstico: são testadas as portas 21 e 990.
 
-## Executar o teste
+## Executar
 
-1. Abrir o separador **Actions**.
-2. Selecionar **Testar ligação FTP Ibermeteo**.
-3. Carregar em **Run workflow**.
-4. Abrir a execução e consultar o passo **Testar ligação FTPS**.
+Actions → Diagnosticar FTP Ibermeteo → Run workflow.
 
-O teste usa FTPS explícito (AUTH TLS) e protege também o canal de dados.
-Não faz download nem altera ficheiros no servidor remoto.
+O log indica o protocolo que conseguiu autenticar e lista até 150 entradas no diretório remoto.
+
+Se apenas o FTP sem TLS estiver disponível, não ativar o envio de credenciais sem confirmar com a Ibermeteo que esse método é aceite e adequado. O utilizador deve ter permissões de leitura apenas.
